@@ -44,8 +44,7 @@ All data stays on the device in an encrypted database. No ads, no analytics, no 
 - **Dashboard:** month total, today's total, budget burn bar, split by app, top merchants and categories.
 - **Smart categories:** Swiggy → Food, Uber → Transport, a person's name → Peer Transfer. Fix one and it remembers.
 
-### 3. Study OS and Friends Circle
-- Time-sliced study sessions with breaks, two brain games (Matrix Recall, Stroop Switch) with three levels, and a quick recall quiz.
+### 3. Friends Circle
 - **Friends Circle (opt-in):** a weekly XP leaderboard with friend codes on Firebase. Only a nickname and a few numbers are shared, and leaving deletes your profile.
 
 ### 4. Home-screen widgets
@@ -108,7 +107,7 @@ flowchart LR
 
 ```
 app/src/main/java/com/vow/app/
-├── ui/              Screens: today, grid, spend, shield, editor, reward, study, friends
+├── ui/              Screens: today, grid, spend, shield, editor, reward, friends
 │   ├── components/  Reusable buttons, panels, text fields
 │   └── theme/       Colours, fonts and spacing tokens
 ├── domain/          Business rules: verifying a task, writing tomorrow's briefing
@@ -119,7 +118,7 @@ app/src/main/java/com/vow/app/
 ├── widget/          Home-screen widgets
 ├── admin/, boot/    Device admin and restart-after-reboot receivers
 └── di/              Hilt modules
-app/src/test/        Unit tests (UPI parser, dedup, contract policy, formatting, study rules…)
+app/src/test/        Unit tests (UPI parser, dedup, contract policy, formatting…)
 ```
 
 ---

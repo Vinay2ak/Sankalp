@@ -90,7 +90,6 @@ object VowRoutes {
     const val REWARD = "reward/{contractId}/{dayNumber}"
     const val OVERRIDE = "override"
     const val LEADERBOARD = "leaderboard"
-    const val STUDY = "study"
 
     fun editor(taskId: Long) = "editor/$taskId"
     fun reward(contractId: Long, dayNumber: Int) = "reward/$contractId/$dayNumber"
@@ -180,7 +179,6 @@ fun VowApp(
                     TodayScreen(
                         onOpenTask = { nav.navigate(VowRoutes.editor(it)) },
                         onOpenShield = { nav.navigateToTab(VowTab.SHIELD) },
-                        onOpenStudy = { nav.navigate(VowRoutes.STUDY) { launchSingleTop = true } },
                         onOpenReward = { c, d -> nav.navigate(VowRoutes.reward(c, d)) },
                     )
                 }
@@ -210,9 +208,6 @@ fun VowApp(
                     ),
                 ) {
                     RewardScreen(onDone = { nav.popBackStack() })
-                }
-                composable(VowRoutes.STUDY) {
-                    com.vow.app.ui.study.StudyScreen(onBack = { nav.popBackStack() })
                 }
                 composable(VowRoutes.LEADERBOARD) {
                     LeaderboardScreen(onBack = { nav.popBackStack() })

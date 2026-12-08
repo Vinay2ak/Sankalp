@@ -63,7 +63,6 @@ import com.vow.app.ui.theme.VowTextStyles
 fun TodayScreen(
     onOpenTask: (Long) -> Unit,
     onOpenShield: () -> Unit,
-    onOpenStudy: () -> Unit,
     onOpenReward: (contractId: Long, dayNumber: Int) -> Unit,
     vm: TodayViewModel = hiltViewModel(),
 ) {
@@ -197,16 +196,6 @@ fun TodayScreen(
         }
 
         if (!state.dayClosed) {
-            item(key = "study-os") {
-                HairlinePanel(
-                    Modifier.fillMaxWidth().clickable(role = Role.Button, onClick = onOpenStudy),
-                    elevated = true,
-                ) {
-                    Text("STUDY OS · DEEP SESSION", style = VowTextStyles.telemetry, color = T.Emerald)
-                    Text("Auto-sliced focus cycles, smart breaks, brain games and proof of work.", style = MaterialTheme.typography.bodyMedium)
-                    Text("OPEN ›", style = VowTextStyles.telemetry, color = T.Accent)
-                }
-            }
             item(key = "add") { AddTaskPanel(taskCount = state.tasks.size, onAdd = vm::addTask) }
             item(key = "block-apps") { com.vow.app.ui.shield.TodayBlockApps() }
         }
