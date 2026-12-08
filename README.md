@@ -1,7 +1,6 @@
-# SANKALP (VOW) — a 30-day promise you keep with your phone
+# SANKALP (VOW)
 
-> **Sankalp** (संकल्प) means *a firm promise to yourself*.
-> This Android app helps you keep one: plan your day, prove you did the work, and see where your money goes.
+A privacy-first Android app for keeping a 30-day commitment: plan the day, verify the work, and track UPI spending.
 
 ![Kotlin](https://img.shields.io/badge/Kotlin-2.0-7F52FF?logo=kotlin&logoColor=white)
 ![Jetpack Compose](https://img.shields.io/badge/Jetpack%20Compose-Material%203-4285F4?logo=jetpackcompose&logoColor=white)
@@ -11,28 +10,27 @@
 
 ---
 
-## 🧒 Explain it like I'm 12
+## Overview
 
-Imagine you tell yourself: *"For the next 30 days I will study every day."*
-Saying it is easy. Doing it is hard. SANKALP is a coach inside your phone that helps you **actually do it**.
+SANKALP turns a 30-day goal into a daily routine: the user commits to one goal, plans each day as tasks, proves the work was done, and tracks spending alongside it.
 
-| What you do | What the app does |
+| User action | What the app does |
 |---|---|
-| 📝 **Make a plan** for today (tasks like "Maths, 45 minutes") | Saves your plan and locks your goal for 30 days so you can't quietly change it |
-| ⏱️ **Do the work** | Runs a focus timer and asks you to write notes or take a photo as proof |
-| ✅ **Finish all tasks** | Unlocks the day, gives you XP points and fills one square of your 30-day grid |
-| 💸 **Pay someone with Paytm / PhonePe / Google Pay** | Pops up *"You made a payment from Paytm"* and saves the amount and name with one tap |
-| 📊 **Check your money** | Shows how much you spent today and this month, by app, shop and category |
+| Plans the day as tasks (e.g. "Maths, 45 min") | Stores the plan and freezes the goal for the 30-day contract |
+| Works on a task | Runs a focus timer and requires notes or a camera photo as proof |
+| Completes all tasks | Unlocks the day, awards XP and fills the 30-day grid |
+| Pays with Paytm, PhonePe or Google Pay | Prompts "You made a payment from Paytm" and saves amount, payee and time from the notification |
+| Reviews spending | Shows daily and monthly totals by app, merchant and category |
 
-Everything stays **on your phone**, inside an **encrypted** (scrambled) database. No ads, no tracking.
+All data stays on the device in an encrypted database. No ads, no analytics, no tracking.
 
 <p align="center"><img src="docs/screenshots/add-payment.png" width="300" alt="Adding a payment in the UPI Spend screen"></p>
 
 ---
 
-## ✨ Features
+## Features
 
-### 1. 30-day contract (the main idea)
+### 1. 30-day contract
 - Pick **one goal**. When you *arm* the contract, the goal is **frozen for 30 days**.
 - Each day has tasks. A task only counts when its **proof gate** is passed: focus minutes + written notes (and an optional camera photo).
 - Until the day's tasks are done, distracting apps you choose are **blocked** with a full-screen reminder (no Accessibility service needed).
@@ -55,7 +53,7 @@ Everything stays **on your phone**, inside an **encrypted** (scrambled) database
 
 ---
 
-## 🔒 Privacy by design
+## Privacy by design
 
 | Rule | How it is enforced |
 |---|---|
@@ -68,7 +66,7 @@ Everything stays **on your phone**, inside an **encrypted** (scrambled) database
 
 ---
 
-## 🏗️ How it is built
+## Architecture
 
 ```mermaid
 flowchart LR
@@ -106,7 +104,7 @@ flowchart LR
 
 ---
 
-## 📁 Project map
+## Project map
 
 ```
 app/src/main/java/com/vow/app/
@@ -126,7 +124,7 @@ app/src/test/        Unit tests (UPI parser, dedup, contract policy, formatting,
 
 ---
 
-## 🚀 Run it yourself
+## Getting started
 
 **You need:** Android Studio (Ladybug or newer) with JDK 17, and an Android phone or emulator on Android 8.0+.
 
@@ -147,7 +145,7 @@ gradle testDebugUnitTest    # runs the unit tests
 
 ---
 
-## 🧪 Testing
+## Testing
 
 100+ JVM unit tests cover the risky parts:
 - **UPI parser** – real-looking PhonePe / Paytm / GPay texts, spam and cashback filtering, amounts like `₹1,23,456.70`.
@@ -158,14 +156,14 @@ gradle testDebugUnitTest    # runs the unit tests
 
 ---
 
-## 🛣️ What's next
+## Roadmap
 - Read bank SMS alerts (opt-in) for payment apps that send no notification
 - Export spend to CSV
 - Play Store release build with R8 and signing
 
 ---
 
-## 👤 Author
+## Author
 
-Built by **Vinay** — Android developer focused on privacy-first, offline-first apps.
+**Vinay** — Android developer
 GitHub: [@Vinay2ak](https://github.com/Vinay2ak)
