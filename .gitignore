@@ -1,0 +1,22 @@
+﻿*.iml
+.gradle/
+.kotlin/
+/local.properties
+/.idea/
+.DS_Store
+/build/
+/app/build/
+/captures/
+.externalNativeBuild/
+.cxx/
+
+# Firebase project config: each developer adds their own (see README)
+app/google-services.json
+
+# Built apps, backups and signing keys never go in git
+/download/
+*.apk
+*.aab
+*.zip
+*.jks
+*.keystore

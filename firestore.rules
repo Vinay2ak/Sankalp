@@ -1,0 +1,21 @@
+rules_version = '2';
+// SANKALP Friends Circle. Paste into Firebase console → Firestore → Rules.
+service cloud.firestore {
+  match /databases/{database}/documents {
+    match /profiles/{uid} {
+      allow read: if request.auth != null;
+      allow create, update: if request.auth != null && request.auth.uid == uid
+        && request.resource.data.keys().hasOnly(['nickname','code','weekId','weekXp','totalXp','streak','day','doneToday','updatedAt']);
+      allow delete: if request.auth != null && request.auth.uid == uid;
+      match /friends/{fid} {
+        allow read: if request.auth != null && request.auth.uid == uid;
+        allow create, delete: if request.auth != null && (request.auth.uid == uid || request.auth.uid == fid);
+      }
+    }
+    match /codes/{code} {
+      allow read: if request.auth != null;
+      allow create: if request.auth != null && request.resource.data.uid == request.auth.uid;
+      allow delete: if request.auth != null && resource.data.uid == request.auth.uid;
+    }
+  }
+}

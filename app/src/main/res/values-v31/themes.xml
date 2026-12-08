@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Android 12+ system splash: Obsidian canvas with the vermilion mark, never a wallpaper colour. -->
+    <style name="Theme.Vow" parent="android:Theme.Material.NoActionBar">
+        <item name="android:windowBackground">@color/obsidian_canvas</item>
+        <item name="android:colorBackground">@color/obsidian_canvas</item>
+        <item name="android:colorPrimary">@color/obsidian_canvas</item>
+        <item name="android:colorPrimaryDark">@color/obsidian_canvas</item>
+        <item name="android:colorAccent">@color/signal_vermilion</item>
+        <item name="android:colorControlActivated">@color/signal_vermilion</item>
+        <item name="android:colorControlNormal">@color/text_secondary</item>
+        <item name="android:colorControlHighlight">@color/hairline_border</item>
+        <item name="android:colorEdgeEffect">@color/active_border</item>
+        <item name="android:textColorPrimary">@color/text_primary</item>
+        <item name="android:textColorSecondary">@color/text_secondary</item>
+        <item name="android:textColorHighlight">@color/signal_vermilion_veil</item>
+        <item name="android:statusBarColor">@color/obsidian_canvas</item>
+        <item name="android:navigationBarColor">@color/obsidian_canvas</item>
+        <item name="android:windowLightStatusBar">false</item>
+        <item name="android:windowSplashScreenBackground">@color/obsidian_canvas</item>
+        <item name="android:windowSplashScreenIconBackgroundColor">@color/obsidian_canvas</item>
+        <item name="android:windowSplashScreenAnimatedIcon">@drawable/ic_launcher_foreground</item>
+    </style>
+</resources>

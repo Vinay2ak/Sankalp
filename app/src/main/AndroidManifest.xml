@@ -1,0 +1,197 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools">
+
+    <!--
+        VOW permission surface.
+        HARD RULE: READ_SMS / RECEIVE_SMS are never declared. UPI capture is
+        NotificationListenerService-only, whitelisted to PhonePe / Paytm / GPay.
+        The tools:node="remove" lines below strip them even if a library tries to merge them in.
+    -->
+    <uses-permission android:name="android.permission.READ_SMS" tools:node="remove" />
+    <uses-permission android:name="android.permission.RECEIVE_SMS" tools:node="remove" />
+    <!--
+        Network is used ONLY by the opt-in Friends Circle (Firebase): nickname, weekly XP,
+        total XP, streak and contract day. Tasks, notes, photos, UPI payments and blocked apps
+        never leave the phone. With the circle off, nothing is sent at all.
+    -->
+    <uses-permission android:name="android.permission.INTERNET" />
+    <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
+
+    <!--
+        Android 11+ package visibility. Launcher apps: shield labels ("Instagram is blocked").
+        HOME: the default launcher is never blocked. DIAL: dialers are never blocked.
+    -->
+    <queries>
+        <intent>
+            <action android:name="android.intent.action.MAIN" />
+            <category android:name="android.intent.category.LAUNCHER" />
+        </intent>
+        <intent>
+            <action android:name="android.intent.action.MAIN" />
+            <category android:name="android.intent.category.HOME" />
+        </intent>
+        <intent>
+            <action android:name="android.intent.action.DIAL" />
+        </intent>
+    </queries>
+
+    <!--
+        Payment-app safe: SANKALP has no accessibility service and never draws an overlay.
+        "Display over other apps" is held ONLY because Android lets a background app open a
+        screen when it has it: AppBlocker uses it to put BlockedActivity (a normal activity)
+        in front of a blocked app. No WindowManager overlay is ever added.
+    -->
+    <uses-permission android:name="android.permission.SYSTEM_ALERT_WINDOW" />
+    <!--
+        User-granted usage access: (1) which app came to the front, so a restricted app can be
+        blocked by locking the screen (AppBlocker), and (2) a UPI PIN screen closing, to ask
+        about the payment. Never screen content.
+    -->
+    <uses-permission
+        android:name="android.permission.PACKAGE_USAGE_STATS"
+        tools:ignore="ProtectedPermissions" />
+    <!-- Persistent lock engine service -->
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_SPECIAL_USE" />
+    <!-- Timer / lock-state notifications (Android 13+) -->
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+    <!-- Survive aggressive OEM battery killers -->
+    <uses-permission android:name="android.permission.REQUEST_IGNORE_BATTERY_OPTIMIZATIONS" />
+    <!-- Re-arm the lock after reboot -->
+    <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
+    <application
+        android:name=".VowApplication"
+        android:allowBackup="false"
+        android:fullBackupContent="false"
+        android:dataExtractionRules="@xml/data_extraction_rules"
+        android:icon="@mipmap/ic_launcher"
+        android:roundIcon="@mipmap/ic_launcher"
+        android:label="@string/app_name"
+        android:supportsRtl="true"
+        android:theme="@style/Theme.Vow"
+        tools:targetApi="35">
+
+        <activity
+            android:name=".MainActivity"
+            android:exported="true"
+            android:launchMode="singleTask"
+            android:theme="@style/Theme.Vow">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity>
+
+        <!-- ── Lock engine: persistent foreground heartbeat ─────────────── -->
+        <!-- Lock page shown in place of a blocked app. Own task, never in Recents. -->
+        <activity
+            android:name=".lock.BlockedActivity"
+            android:exported="false"
+            android:excludeFromRecents="true"
+            android:launchMode="singleTask"
+            android:taskAffinity="com.vow.app.blocked"
+            android:theme="@style/Theme.Vow" />
+
+        <service
+            android:name=".lock.LockEngineService"
+            android:exported="false"
+            android:foregroundServiceType="specialUse">
+            <property
+                android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE"
+                android:value="User-started 30-day focus contract that must roll over at midnight and show live day status." />
+        </service>
+
+        <!-- ── UPI capture: PhonePe / Paytm / GPay notifications only ───── -->
+        <service
+            android:name=".upi.UpiNotificationListenerService"
+            android:exported="true"
+            android:label="@string/upi_listener_label"
+            android:permission="android.permission.BIND_NOTIFICATION_LISTENER_SERVICE">
+            <intent-filter>
+                <action android:name="android.service.notification.NotificationListenerService" />
+            </intent-filter>
+            <meta-data
+                android:name="android.service.notification.default_filter_types"
+                android:value="alerting" />
+        </service>
+
+        <!-- Amount and name typed into the payment prompt. -->
+        <receiver
+            android:name=".upi.PaymentReplyReceiver"
+            android:exported="false" />
+
+        <!-- ── Uninstall friction (device admin) ────────────────────────── -->
+        <receiver
+            android:name=".admin.VowDeviceAdminReceiver"
+            android:description="@string/device_admin_description"
+            android:exported="true"
+            android:label="@string/device_admin_label"
+            android:permission="android.permission.BIND_DEVICE_ADMIN">
+            <meta-data
+                android:name="android.app.device_admin"
+                android:resource="@xml/device_admin_policies" />
+            <intent-filter>
+                <action android:name="android.app.action.DEVICE_ADMIN_ENABLED" />
+            </intent-filter>
+        </receiver>
+
+        <!-- ── Re-arm after reboot / app update ─────────────────────────── -->
+        <receiver
+            android:name=".boot.BootCompletedReceiver"
+            android:exported="false">
+            <intent-filter>
+                <action android:name="android.intent.action.BOOT_COMPLETED" />
+                <action android:name="android.intent.action.MY_PACKAGE_REPLACED" />
+            </intent-filter>
+        </receiver>
+
+        <!-- ── Home-screen widgets (Jetpack Glance) ─────────────────────── -->
+        <receiver
+            android:name=".widget.StrictTasksWidgetReceiver"
+            android:exported="true"
+            android:label="@string/widget_tasks_name">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/strict_tasks_widget_info" />
+        </receiver>
+
+        <receiver
+            android:name=".widget.UpiSpendWidgetReceiver"
+            android:exported="true"
+            android:label="@string/widget_spend_name">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/upi_spend_widget_info" />
+        </receiver>
+
+        <!-- Camera writes proof photos into app-private files/proofs/ through this provider. -->
+        <provider
+            android:name="androidx.core.content.FileProvider"
+            android:authorities="${applicationId}.proofs"
+            android:exported="false"
+            android:grantUriPermissions="true">
+            <meta-data
+                android:name="android.support.FILE_PROVIDER_PATHS"
+                android:resource="@xml/proof_paths" />
+        </provider>
+
+        <!-- WorkManager is initialised on demand by Hilt (Configuration.Provider). -->
+        <provider
+            android:name="androidx.startup.InitializationProvider"
+            android:authorities="${applicationId}.androidx-startup"
+            android:exported="false"
+            tools:node="merge">
+            <meta-data
+                android:name="androidx.work.WorkManagerInitializer"
+                android:value="androidx.startup"
+                tools:node="remove" />
+        </provider>
+    </application>
+</manifest>

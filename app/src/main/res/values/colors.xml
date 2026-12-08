@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Obsidian Signal: XML mirror for platform window/launcher/splash. Compose tokens live in ObsidianSignalTokens.kt. -->
+<resources>
+    <color name="obsidian_canvas">#FF121925</color>
+    <color name="obsidian_surface">#FF182130</color>
+    <color name="hairline_border">#FF2C3A50</color>
+    <color name="active_border">#FF44567A</color>
+    <color name="text_primary">#FFEEF2F8</color>
+    <color name="text_secondary">#FFA3B1C6</color>
+    <color name="signal_vermilion">#FFFF5A1F</color>
+    <color name="signal_vermilion_veil">#59FF5A1F</color>
+</resources>

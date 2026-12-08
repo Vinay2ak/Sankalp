@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">SANKALP</string>
+
+
+    <string name="upi_listener_label">SANKALP UPI Tracker</string>
+
+    <string name="device_admin_label">SANKALP Contract Guard</string>
+    <string name="device_admin_description">Adds friction before uninstalling SANKALP during an active 30-day contract. SANKALP never locks your screen, wipes your phone or sets passwords. You can deactivate it whenever no contract day is armed.</string>
+    <string name="device_admin_explanation">While active, SANKALP cannot be uninstalled during an armed contract day. It never locks your screen, wipes your phone or sets passwords. You can deactivate it any time no day is armed.</string>
+    <string name="device_admin_disable_warning">Deactivating the Contract Guard removes uninstall protection from your 30-day sankalp. If today is armed, use SANKALP\'s Emergency Override instead.</string>
+
+    <string name="widget_tasks_name">30-Day Strict Tasks</string>
+    <string name="widget_tasks_description">Today\'s contract day, lock state and the tasks still blocking your unlock.</string>
+    <string name="widget_spend_name">Live UPI Spend</string>
+    <string name="widget_spend_description">Today\'s PhonePe, Paytm and GPay spend, monthly budget burn and the latest capture.</string>
+
+    <string name="lock_channel_name">Lock engine</string>
+    <string name="lock_channel_description">Shows whether today\'s lock is armed or unlocked.</string>
+</resources>
