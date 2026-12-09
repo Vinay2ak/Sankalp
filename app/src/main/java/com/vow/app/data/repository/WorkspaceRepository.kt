@@ -142,6 +142,33 @@ class WorkspaceRepository @Inject constructor(
         }
     }
 
+    /**
+     * Quits a task on an armed day. The day ends, and the blocked apps are released, once no
+     * unfinished task is left: with 0 XP when no task remains, or unlocked normally when every
+     * remaining task is already done.
+     */
+    suspend fun quitTask(taskId: Long): QuitOutcome = db.withTransaction {
+        val task = taskDao.getById(taskId) ?: throw VowRuleViolation.NotFound("Task $taskId")
+        val plan = planDao.getById(task.dailyPlanId)
+            ?: throw VowRuleViolation.NotFound("Daily plan ${task.dailyPlanId}")
+        if (plan.status.isClosed()) throw VowRuleViolation.DayClosed(plan.dayNumber)
+        taskDao.delete(taskId)
+        val outcome = QuitRule.after(
+            remainingTasks = gateDao.countTasks(plan.id),
+            verifiedTasks = gateDao.countVerified(plan.id),
+            verifiedFocusMinutes = gateDao.verifiedFocusMinutes(plan.id),
+        )
+        if (plan.status == DayStatus.ARMED) {
+            val now = clock.millis()
+            when (outcome) {
+                QuitOutcome.DayEnded -> planDao.setOutcome(plan.id, DayStatus.SCARRED, now, xpAwarded = 0)
+                is QuitOutcome.DayDone -> planDao.setOutcome(plan.id, DayStatus.UNLOCKED, now, outcome.xp)
+                is QuitOutcome.TasksLeft -> Unit
+            }
+        }
+        outcome
+    }
+
     /** Inserts a block at [position] (clamped), shifting later blocks down. Returns the block id. */
     suspend fun addBlock(
         taskId: Long,

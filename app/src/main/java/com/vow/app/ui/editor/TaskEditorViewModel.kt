@@ -1,6 +1,7 @@
 package com.vow.app.ui.editor
 
 import com.vow.app.data.model.TaskWindow
+import com.vow.app.data.repository.QuitOutcome
 
 import android.os.SystemClock
 import androidx.compose.ui.graphics.ImageBitmap
@@ -51,6 +52,9 @@ data class EditorUiState(
     val editable: Boolean
         get() = plan != null && plan.status != DayStatus.UNLOCKED && plan.status != DayStatus.SCARRED
     val canDeleteTask: Boolean get() = plan?.status == DayStatus.LOCKED
+
+    /** Once the day is armed a task can't be deleted, but it can be quit. */
+    val canQuitTask: Boolean get() = plan?.status == DayStatus.ARMED && task?.gate?.isVerified != true
 
     /** The task name is part of the promise: it can change only while the day is still being planned. */
     val titleEditable: Boolean get() = plan?.status == DayStatus.LOCKED
@@ -228,6 +232,22 @@ class TaskEditorViewModel @Inject constructor(
         pending.remove("block:$blockId")?.job?.cancel()
         pending.remove("checklist:$blockId")?.job?.cancel()
         workspace.deleteBlock(blockId)
+    }
+
+    fun quitTask() = guarded {
+        pending.values.forEach { it.job.cancel() }
+        pending.clear()
+        val outcome = workspace.quitTask(taskId)
+        _events.send(
+            EditorEvent.Message(
+                when (outcome) {
+                    QuitOutcome.DayEnded -> "Task quit. No tasks left, so today has ended and your blocked apps are free."
+                    is QuitOutcome.DayDone -> "Task quit. Every other task is done, so today is unlocked and your apps are free."
+                    is QuitOutcome.TasksLeft -> "Task quit. ${outcome.unfinished} task${if (outcome.unfinished == 1) "" else "s"} left, so apps stay blocked until ${if (outcome.unfinished == 1) "it is" else "they are"} done."
+                },
+            ),
+        )
+        _events.send(EditorEvent.TaskDeleted)
     }
 
     fun deleteTask() = guarded {

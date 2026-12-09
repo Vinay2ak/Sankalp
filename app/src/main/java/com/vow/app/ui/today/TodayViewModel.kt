@@ -1,6 +1,7 @@
 package com.vow.app.ui.today
 
 import com.vow.app.data.model.TaskWindow
+import com.vow.app.data.repository.QuitOutcome
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
@@ -67,6 +68,17 @@ class TodayViewModel @Inject constructor(
         val end = TaskWindow.endFor(startMin, endMin)
         workspace.createTask(plan.id, title, end - startMin, minWords, requiresPhoto, startMin, end, clean, color)
         _messages.send("Task added to Day ${plan.dayNumber}.")
+    }
+
+    fun quitTask(taskId: Long) = guarded {
+        val outcome = workspace.quitTask(taskId)
+        _messages.send(
+            when (outcome) {
+            QuitOutcome.DayEnded -> "Task quit. No tasks left, so today has ended and your blocked apps are free."
+            is QuitOutcome.DayDone -> "Task quit. Every other task is done, so today is unlocked and your apps are free."
+            is QuitOutcome.TasksLeft -> "Task quit. ${outcome.unfinished} task${if (outcome.unfinished == 1) "" else "s"} left, so apps stay blocked until ${if (outcome.unfinished == 1) "it is" else "they are"} done."
+        },
+        )
     }
 
     fun deleteTask(taskId: Long) = guarded {

@@ -190,8 +190,10 @@ fun TodayScreen(
             TaskRow(
                 task = task,
                 canDelete = plan.status == DayStatus.LOCKED,
+                canQuit = plan.status == DayStatus.ARMED && task.gate?.isVerified != true,
                 onOpen = { onOpenTask(task.task.id) },
                 onDelete = { vm.deleteTask(task.task.id) },
+                onQuit = { vm.quitTask(task.task.id) },
             )
         }
 
@@ -249,9 +251,19 @@ private fun NoContract(onOpenShield: () -> Unit) {
 private fun TaskRow(
     task: TaskWithDetails,
     canDelete: Boolean,
+    canQuit: Boolean,
     onOpen: () -> Unit,
     onDelete: () -> Unit,
+    onQuit: () -> Unit,
 ) {
+    var confirmQuit by rememberSaveable { mutableStateOf(false) }
+    if (confirmQuit) {
+        com.vow.app.ui.editor.QuitTaskDialog(
+            title = task.task.title,
+            onConfirm = { confirmQuit = false; onQuit() },
+            onDismiss = { confirmQuit = false },
+        )
+    }
     val gate = task.gate
     val verified = gate?.isVerified == true
     HairlinePanel(
@@ -328,6 +340,14 @@ private fun TaskRow(
                 style = VowTextStyles.telemetry,
                 color = T.TextSecondary,
                 modifier = Modifier.clickable(role = Role.Button, onClick = onDelete),
+            )
+        }
+        if (canQuit) {
+            Text(
+                "QUIT TASK",
+                style = VowTextStyles.telemetry,
+                color = T.Amber,
+                modifier = Modifier.clickable(role = Role.Button, onClick = { confirmQuit = true }),
             )
         }
     }

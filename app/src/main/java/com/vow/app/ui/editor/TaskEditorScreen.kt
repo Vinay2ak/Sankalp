@@ -135,8 +135,11 @@ fun TaskEditorScreen(
     Column(Modifier.fillMaxSize()) {
         EditorHeader(
             canDeleteTask = state.canDeleteTask,
+            canQuitTask = state.canQuitTask,
+            taskTitle = task.task.title,
             onBack = onBack,
             onDelete = vm::deleteTask,
+            onQuit = vm::quitTask,
         )
         Column(
             Modifier
@@ -194,7 +197,18 @@ fun TaskEditorScreen(
 }
 
 @Composable
-private fun EditorHeader(canDeleteTask: Boolean, onBack: () -> Unit, onDelete: () -> Unit) {
+private fun EditorHeader(
+    canDeleteTask: Boolean,
+    canQuitTask: Boolean,
+    taskTitle: String,
+    onBack: () -> Unit,
+    onDelete: () -> Unit,
+    onQuit: () -> Unit,
+) {
+    var confirmQuit by rememberSaveable { mutableStateOf(false) }
+    if (confirmQuit) {
+        QuitTaskDialog(taskTitle, onConfirm = { confirmQuit = false; onQuit() }, onDismiss = { confirmQuit = false })
+    }
     Row(
         Modifier
             .fillMaxWidth()
@@ -220,7 +234,38 @@ private fun EditorHeader(canDeleteTask: Boolean, onBack: () -> Unit, onDelete: (
                     .padding(T.Space.md),
             )
         }
+        if (canQuitTask) {
+            Text(
+                "QUIT TASK",
+                style = VowTextStyles.telemetry,
+                color = T.Amber,
+                modifier = Modifier
+                    .clickable(role = Role.Button, onClick = { confirmQuit = true })
+                    .padding(T.Space.md),
+            )
+        }
     }
+}
+
+/** Asks before quitting: a quit task is gone, and earns no XP. */
+@Composable
+fun QuitTaskDialog(title: String, onConfirm: () -> Unit, onDismiss: () -> Unit) {
+    androidx.compose.material3.AlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text("Quit this task?") },
+        text = {
+            Text(
+                "\"$title\" will be removed from today and earns no XP. " +
+                    "If no unfinished task is left, today ends and your blocked apps are released.",
+            )
+        },
+        confirmButton = {
+            androidx.compose.material3.TextButton(onClick = onConfirm) { Text("Quit task", color = T.Vermilion) }
+        },
+        dismissButton = {
+            androidx.compose.material3.TextButton(onClick = onDismiss) { Text("Keep it") }
+        },
+    )
 }
 
 @Composable
