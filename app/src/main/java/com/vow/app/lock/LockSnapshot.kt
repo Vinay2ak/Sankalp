@@ -27,8 +27,12 @@ data class LockSnapshot(
     val restrictedDomains: Set<String> = emptySet(),
     val remainingTasks: List<RemainingTask> = emptyList(),
 ) {
-    /** True when restrictions apply right now: armed day, frozen contract, inside the lock window. */
+    /**
+     * True when restrictions apply right now: armed day with at least one unfinished task,
+     * frozen contract, inside the lock window. With no unfinished task there is nothing to
+     * finish, so nothing is blocked.
+     */
     fun isEnforcing(minuteOfDay: Int): Boolean =
-        contractFrozen && dayStatus == DayStatus.ARMED &&
+        contractFrozen && dayStatus == DayStatus.ARMED && remainingTasks.isNotEmpty() &&
             LockRepository.isWithinLockWindow(lockWindowStart, lockWindowEnd, minuteOfDay)
 }

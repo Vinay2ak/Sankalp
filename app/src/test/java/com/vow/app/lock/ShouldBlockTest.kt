@@ -19,7 +19,13 @@ class ShouldBlockTest {
         lockWindowStart = 6 * 60,
         lockWindowEnd = 23 * 60,
         restrictedPackages = setOf(insta, "com.android.settings", "com.android.dialer", "com.phonepe.app"),
+        remainingTasks = listOf(RemainingTask("Study", 0, 60, 0, 10)),
     )
+
+    @Test
+    fun nothingIsBlockedWhenNoTaskIsLeft() {
+        assertFalse(block(insta, armed.copy(remainingTasks = emptyList())))
+    }
 
     private fun block(pkg: String?, snapshot: LockSnapshot = armed, minute: Int = noon, safe: Set<String> = emptySet()) =
         LockPolicy.shouldBlock(pkg, snapshot, minute, own, safe)

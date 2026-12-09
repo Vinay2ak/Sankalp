@@ -95,8 +95,14 @@ object LockPolicy {
      * enforced: the day is not ARMED (tasks done, or no active day), or it is outside the
      * lock window. Releasing mid-day would simply undo the lock.
      */
-    fun canReleaseApps(todayStatus: DayStatus?, lockWindowStart: Int, lockWindowEnd: Int, minuteOfDay: Int): Boolean =
-        todayStatus != DayStatus.ARMED ||
+    fun canReleaseApps(
+        todayStatus: DayStatus?,
+        lockWindowStart: Int,
+        lockWindowEnd: Int,
+        minuteOfDay: Int,
+        hasUnfinishedTasks: Boolean = true,
+    ): Boolean =
+        todayStatus != DayStatus.ARMED || !hasUnfinishedTasks ||
             !LockRepository.isWithinLockWindow(lockWindowStart, lockWindowEnd, minuteOfDay)
 
     /** "m.youtube.com" matches "youtube.com"; "notyoutube.com" does not. */

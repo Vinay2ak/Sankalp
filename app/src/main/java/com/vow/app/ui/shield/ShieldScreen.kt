@@ -201,7 +201,7 @@ private fun AppPicker(
         )
         Text(
             if (frozen) {
-                "Add apps any time. To release an app, finish today's tasks first: apps can be unticked once today unlocks."
+                "Add apps any time. To release an app, finish or quit today's tasks first: apps can be unticked once no task is left."
             } else if (selected.isEmpty()) {
                 "Pick at least one app, or nothing will be blocked on armed days."
             } else {

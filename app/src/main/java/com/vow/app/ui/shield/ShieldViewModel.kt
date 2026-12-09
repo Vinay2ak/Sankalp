@@ -201,7 +201,8 @@ class ShieldViewModel @Inject constructor(
         val contract = s.contract ?: return
         viewModelScope.launch {
             val minute = LocalTime.now().let { it.hour * 60 + it.minute }
-            if (!LockPolicy.canReleaseApps(s.active?.plan?.status, contract.lockWindowStart, contract.lockWindowEnd, minute)) {
+            val unfinished = s.active?.plan?.id?.let { lock.hasUnfinishedTasks(it) } ?: false
+            if (!LockPolicy.canReleaseApps(s.active?.plan?.status, contract.lockWindowStart, contract.lockWindowEnd, minute, unfinished)) {
                 _messages.send("Finish today's tasks first. Blocked apps can be released once today unlocks.")
                 return@launch
             }

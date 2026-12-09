@@ -179,6 +179,10 @@ class LockRepository @Inject constructor(
 
     suspend fun getDays(contractId: Long): List<DailyPlanEntity> = planDao.getForContract(contractId)
 
+    /** True when the day has a task whose proof gate is not verified yet. */
+    suspend fun hasUnfinishedTasks(dailyPlanId: Long): Boolean =
+        gateDao.countVerified(dailyPlanId) < gateDao.countTasks(dailyPlanId)
+
     /** True when the day has at least one task and every gate on it is verified. */
     suspend fun allGatesVerified(dailyPlanId: Long): Boolean {
         val total = gateDao.countTasks(dailyPlanId)
@@ -227,14 +231,23 @@ class LockRepository @Inject constructor(
             if (!contract.isFrozen) return@withTransaction
             val calendarDay = calendarDayFor(contract)
             val days = planDao.getForContract(contract.id).toMutableList()
-            for (d in 2..calendarDay) {
-                val previous = days[d - 2]
-                val current = days[d - 1]
-                val previousClosed = previous.status == DayStatus.UNLOCKED || previous.status == DayStatus.SCARRED
-                if (!previousClosed) break
-                if (current.status == DayStatus.LOCKED) {
+            val now = clock.millis()
+            for (d in 1..calendarDay) {
+                var current = days[d - 1]
+                if (d > 1 && current.status == DayStatus.LOCKED) {
+                    val previous = days[d - 2]
+                    val previousClosed = previous.status == DayStatus.UNLOCKED || previous.status == DayStatus.SCARRED
+                    if (!previousClosed) break
                     planDao.setStatus(current.id, DayStatus.ARMED)
-                    days[d - 1] = current.copy(status = DayStatus.ARMED)
+                    current = current.copy(status = DayStatus.ARMED)
+                    days[d - 1] = current
+                }
+                // A past day left with no tasks has nothing to finish: close it (0 XP) so it
+                // stops holding the lock and the next day can start.
+                if (current.status == DayStatus.ARMED && d < calendarDay && gateDao.countTasks(current.id) == 0) {
+                    planDao.setOutcome(current.id, DayStatus.SCARRED, now, xpAwarded = 0)
+                    current = current.copy(status = DayStatus.SCARRED)
+                    days[d - 1] = current
                 }
             }
         }

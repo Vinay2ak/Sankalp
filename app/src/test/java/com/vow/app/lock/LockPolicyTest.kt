@@ -63,8 +63,10 @@ class LockPolicyTest {
             dayStatus = DayStatus.ARMED,
             lockWindowStart = 6 * 60,
             lockWindowEnd = 23 * 60,
+            remainingTasks = listOf(RemainingTask("Study", 0, 60, 0, 10)),
         )
         assertTrue(armed.isEnforcing(10 * 60))
+        assertFalse(armed.copy(remainingTasks = emptyList()).isEnforcing(10 * 60))
         assertFalse(armed.isEnforcing(5 * 60))
         assertFalse(armed.isEnforcing(23 * 60 + 30))
         assertFalse(armed.copy(dayStatus = DayStatus.UNLOCKED).isEnforcing(10 * 60))

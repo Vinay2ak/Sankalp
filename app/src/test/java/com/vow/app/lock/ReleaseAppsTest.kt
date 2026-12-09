@@ -14,6 +14,9 @@ class ReleaseAppsTest {
     @Test fun cannotReleaseDuringAnArmedDayInsideTheWindow() =
         assertFalse(LockPolicy.canReleaseApps(DayStatus.ARMED, start, end, 12 * 60))
 
+    @Test fun canReleaseWhenNoUnfinishedTaskIsLeft() =
+        assertTrue(LockPolicy.canReleaseApps(DayStatus.ARMED, start, end, 12 * 60, hasUnfinishedTasks = false))
+
     @Test fun canReleaseOnceTodayUnlocks() =
         assertTrue(LockPolicy.canReleaseApps(DayStatus.UNLOCKED, start, end, 12 * 60))
 
