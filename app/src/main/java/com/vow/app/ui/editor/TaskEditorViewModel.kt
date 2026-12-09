@@ -1,5 +1,7 @@
 package com.vow.app.ui.editor
 
+import com.vow.app.data.model.TaskWindow
+
 import android.os.SystemClock
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.lifecycle.SavedStateHandle
@@ -263,13 +265,11 @@ class TaskEditorViewModel @Inject constructor(
             }
             // The session counts from the window start (or from now after a manual stop) and
             // always ends at the window end.
-            val nowMin = minuteOfDay(wall)
+            // Minutes count from the window's own day, so a window past midnight keeps going.
+            val zone = java.time.ZoneId.systemDefault()
+            val nowMin = TaskWindow.minuteInWindowDay(wall, p.windowDay, zone)
             val fromMin = if (p.creditedMinutes == 0) p.windowStartMin!! else nowMin
-            val midnight = java.util.Calendar.getInstance().apply {
-                timeInMillis = wall
-                set(java.util.Calendar.HOUR_OF_DAY, 0); set(java.util.Calendar.MINUTE, 0)
-                set(java.util.Calendar.SECOND, 0); set(java.util.Calendar.MILLISECOND, 0)
-            }.timeInMillis
+            val midnight = TaskWindow.dayStartMillis(wall, p.windowDay, zone)
             val backMs = if (fromMin == nowMin && p.creditedMinutes > 0) 0L
                 else (wall - (midnight + fromMin * 60_000L)).coerceIn(0L, elapsed)
             val planned = (p.windowEndMin!! - fromMin).coerceAtLeast(1)
@@ -289,19 +289,12 @@ class TaskEditorViewModel @Inject constructor(
 
     private val autoStarted = ConcurrentHashMap.newKeySet<Long>()
 
-    private fun minuteOfDay(wall: Long): Int {
-        val c = java.util.Calendar.getInstance().apply { timeInMillis = wall }
-        return c.get(java.util.Calendar.HOUR_OF_DAY) * 60 + c.get(java.util.Calendar.MINUTE)
-    }
-
-    private fun windowState(p: com.vow.app.data.model.TimerPayload): WindowState {
-        val m = minuteOfDay(System.currentTimeMillis())
-        return when {
-            m < p.windowStartMin!! -> WindowState.Before
-            m >= p.windowEndMin!! -> WindowState.After
-            else -> WindowState.Open
+    private fun windowState(p: com.vow.app.data.model.TimerPayload): WindowState =
+        when (TaskWindow.state(p, System.currentTimeMillis(), java.time.ZoneId.systemDefault())) {
+            TaskWindow.State.Before -> WindowState.Before
+            TaskWindow.State.Open -> WindowState.Open
+            TaskWindow.State.After -> WindowState.After
         }
-    }
 
     private enum class WindowState { Before, Open, After }
 

@@ -304,7 +304,7 @@ private fun TaskRow(
             ?.let { BlockPayloads.timer(it.payloadJson) }?.takeIf { it.hasWindow }
         if (window != null) {
             Text(
-                "${formatClockTime(window.windowStartMin!!)} – ${formatClockTime(window.windowEndMin!!)}",
+                com.vow.app.data.model.formatWindow(window.windowStartMin!!, window.windowEndMin!!),
                 style = VowTextStyles.telemetry,
                 color = T.Accent,
             )
@@ -355,11 +355,17 @@ private fun AddTaskPanel(taskCount: Int, onAdd: (List<String>, Int, Int, Int, Bo
             TimeField("Start time", startMin, { startMin = it }, Modifier.weight(1f))
             TimeField("End time", endMin, { endMin = it }, Modifier.weight(1f))
         }
+        val windowOk = com.vow.app.data.model.TaskWindow.isValid(startMin, endMin)
         Text(
-            if (endMin > startMin) "Focus runs ${formatClockTime(startMin)} – ${formatClockTime(endMin)} (${(endMin - startMin) / 60}h ${(endMin - startMin) % 60}m). It starts on its own at the start time."
-            else "End time must be after start time.",
+            if (windowOk) {
+                val minutes = com.vow.app.data.model.TaskWindow.durationMinutes(startMin, endMin)
+                "Focus runs ${com.vow.app.data.model.formatWindow(startMin, com.vow.app.data.model.TaskWindow.endFor(startMin, endMin))} " +
+                    "(${minutes / 60}h ${minutes % 60}m). It starts on its own at the start time."
+            } else {
+                "Start and end time can't be the same."
+            },
             style = MaterialTheme.typography.bodySmall,
-            color = if (endMin > startMin) T.TextSecondary else T.Vermilion,
+            color = if (windowOk) T.TextSecondary else T.Vermilion,
         )
         NumberStepper("Note words goal (optional)", words, { words = it }, 10..1000, 10, format = { "$it W" })
         VowToggleRow(
@@ -372,7 +378,7 @@ private fun AddTaskPanel(taskCount: Int, onAdd: (List<String>, Int, Int, Int, Bo
             VowButton("Cancel", onClick = { open = false }, kind = VowButtonKind.Secondary, modifier = Modifier.weight(1f))
             VowButton(
                 "Add task",
-                enabled = points.any { it.isNotBlank() } && endMin > startMin,
+                enabled = points.any { it.isNotBlank() } && windowOk,
                 onClick = {
                     onAdd(points, startMin, endMin, words, photo, color)
                     points = listOf("")

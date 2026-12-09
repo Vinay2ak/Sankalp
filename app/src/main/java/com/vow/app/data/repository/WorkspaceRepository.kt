@@ -92,7 +92,12 @@ class WorkspaceRepository @Inject constructor(
                     taskId = taskId,
                     type = BlockType.TIMER,
                     position = 0,
-                    payloadJson = BlockPayloads.encodeTimer(TimerPayload(plannedMinutes = requiredFocusMinutes, windowStartMin = windowStartMin, windowEndMin = windowEndMin)),
+                    payloadJson = BlockPayloads.encodeTimer(TimerPayload(
+                            plannedMinutes = requiredFocusMinutes,
+                            windowStartMin = windowStartMin,
+                            windowEndMin = windowEndMin,
+                            windowDay = if (windowStartMin != null) java.time.LocalDate.now(clock).toEpochDay() else null,
+                        )),
                     updatedAt = now,
                 ),
             )

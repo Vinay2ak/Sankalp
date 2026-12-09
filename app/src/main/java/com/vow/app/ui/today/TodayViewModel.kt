@@ -1,5 +1,7 @@
 package com.vow.app.ui.today
 
+import com.vow.app.data.model.TaskWindow
+
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.vow.app.data.db.entity.DayStatus
@@ -58,11 +60,12 @@ class TodayViewModel @Inject constructor(
         val clean = points.map { it.trim() }.filter { it.isNotEmpty() }
         if (clean.isEmpty()) return@guarded
         val title = clean.first().let { if (it.length > 60) it.take(57) + "…" else it }
-        if (endMin <= startMin) {
-            _messages.send("End time must be after start time.")
+        if (!TaskWindow.isValid(startMin, endMin)) {
+            _messages.send("Start and end time can't be the same.")
             return@guarded
         }
-        workspace.createTask(plan.id, title, endMin - startMin, minWords, requiresPhoto, startMin, endMin, clean, color)
+        val end = TaskWindow.endFor(startMin, endMin)
+        workspace.createTask(plan.id, title, end - startMin, minWords, requiresPhoto, startMin, end, clean, color)
         _messages.send("Task added to Day ${plan.dayNumber}.")
     }
 

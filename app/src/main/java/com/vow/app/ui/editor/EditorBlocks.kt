@@ -415,7 +415,7 @@ private fun TimerBlock(
                 )
                 if (payload.hasWindow) {
                     Text(
-                        "${com.vow.app.data.model.formatClockTime(payload.windowStartMin!!)} – ${com.vow.app.data.model.formatClockTime(payload.windowEndMin!!)}",
+                        com.vow.app.data.model.formatWindow(payload.windowStartMin!!, payload.windowEndMin!!),
                         style = VowTextStyles.telemetry,
                         color = T.Accent,
                     )
